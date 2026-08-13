@@ -82,10 +82,10 @@ class SungrowInverterCoordinator(DataUpdateCoordinator):
                     data["total_import_energy"] = import_energy_value * 0.1
 
             daily_energy = await loop.run_in_executor(
-                None, self.client.read_input_registers, 5002, 2
+                None, self.client.read_input_registers, 5002, 1
             )
             if daily_energy:
-                daily_energy_value = self.client.decode_uint32s(daily_energy)
+                daily_energy_value = self.client.decode_uint16(daily_energy)
                 if daily_energy_value is not None:
                     data["daily_energy"] = daily_energy_value * 0.1
 

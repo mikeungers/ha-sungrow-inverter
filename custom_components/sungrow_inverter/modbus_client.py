@@ -29,6 +29,7 @@ class SungrowModbusClient:
                 port=self.port,
                 timeout=5,
             )
+            self.client.slave_id = self.device_id
             self._connected = self.client.connect()
             if self._connected:
                 _LOGGER.info(
@@ -83,7 +84,6 @@ class SungrowModbusClient:
             result = self.client.read_input_registers(
                 address=address,
                 count=count,
-                slave=self.device_id,
             )
 
             if result.isError():
@@ -121,7 +121,6 @@ class SungrowModbusClient:
             result = self.client.read_holding_registers(
                 address=address,
                 count=count,
-                slave=self.device_id,
             )
 
             if result.isError():
@@ -147,22 +146,22 @@ class SungrowModbusClient:
             return None
 
     def decode_int32s(self, registers: list[int]) -> int | None:
-        """Decode signed 32-bit integer from two registers (big-endian)."""
+        """Decode signed 32-bit integer from two registers (little-endian word order)."""
         if len(registers) < 2:
             return None
         try:
-            bytes_data = struct.pack(">HH", registers[0], registers[1])
+            bytes_data = struct.pack(">HH", registers[1], registers[0])
             return struct.unpack(">i", bytes_data)[0]
         except Exception as e:
             _LOGGER.error("Error decoding int32s: %s", e)
             return None
 
     def decode_uint32s(self, registers: list[int]) -> int | None:
-        """Decode unsigned 32-bit integer from two registers (big-endian)."""
+        """Decode unsigned 32-bit integer from two registers (little-endian word order)."""
         if len(registers) < 2:
             return None
         try:
-            bytes_data = struct.pack(">HH", registers[0], registers[1])
+            bytes_data = struct.pack(">HH", registers[1], registers[0])
             return struct.unpack(">I", bytes_data)[0]
         except Exception as e:
             _LOGGER.error("Error decoding uint32s: %s", e)
