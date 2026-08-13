@@ -1,0 +1,23 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Configure Sungrow Inverter",
+        "description": "Enter the connection details for your Sungrow inverter",
+        "data": {
+          "ip_address": "IP Address",
+          "port": "Modbus Port",
+          "device_id": "Device ID (Slave ID)"
+        }
+      }
+    },
+    "error": {
+      "invalid_ip": "Invalid IP address format",
+      "cannot_connect": "Failed to connect to the inverter. Please check the IP address, port, and network connection.",
+      "connection_timeout": "Connection timeout. Please check if the inverter is reachable."
+    },
+    "abort": {
+      "already_configured": "This device is already configured"
+    }
+  }
+}
