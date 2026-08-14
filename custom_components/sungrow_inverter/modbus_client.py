@@ -28,9 +28,15 @@ class SungrowModbusClient:
                 host=self.host,
                 port=self.port,
                 timeout=5,
+                retries=3,
+                retry_on_empty=True,
             )
             self.client.slave_id = self.device_id
             self._connected = self.client.connect()
+            
+            if self._connected and hasattr(self.client, 'socket') and self.client.socket:
+                import socket
+                self.client.socket.setsockopt(socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1)
             if self._connected:
                 _LOGGER.info(
                     "Successfully connected to Sungrow inverter at %s:%d",
@@ -100,6 +106,24 @@ class SungrowModbusClient:
                 e,
             )
             return None
+        except (ConnectionError, OSError, BrokenPipeError) as e:
+            _LOGGER.warning(
+                "Connection lost reading input registers at address %d: %s. Reconnecting...",
+                address,
+                e,
+            )
+            self._connected = False
+            if self.connect():
+                try:
+                    result = self.client.read_input_registers(
+                        address=address,
+                        count=count,
+                    )
+                    if not result.isError():
+                        return result.registers
+                except Exception:
+                    pass
+            return None
         except Exception as e:
             _LOGGER.error(
                 "Unexpected error reading input registers at address %d: %s",
@@ -136,6 +160,24 @@ class SungrowModbusClient:
                 address,
                 e,
             )
+            return None
+        except (ConnectionError, OSError, BrokenPipeError) as e:
+            _LOGGER.warning(
+                "Connection lost reading holding registers at address %d: %s. Reconnecting...",
+                address,
+                e,
+            )
+            self._connected = False
+            if self.connect():
+                try:
+                    result = self.client.read_holding_registers(
+                        address=address,
+                        count=count,
+                    )
+                    if not result.isError():
+                        return result.registers
+                except Exception:
+                    pass
             return None
         except Exception as e:
             _LOGGER.error(
