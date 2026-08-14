@@ -29,7 +29,6 @@ class SungrowModbusClient:
                 port=self.port,
                 timeout=5,
                 retries=3,
-                retry_on_empty=True,
             )
             self.client.slave_id = self.device_id
             self._connected = self.client.connect()
